@@ -1,6 +1,10 @@
-const API_URL = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
-  ? (import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : 'http://localhost:5000/api')
-  : '/api';
+const PROD_BACKEND_URL = 'https://medscribe-ai-y7y1.onrender.com';
+
+const BACKEND_URL = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
+  ? (import.meta.env.VITE_API_URL || 'http://localhost:5000')
+  : (import.meta.env.VITE_API_URL || PROD_BACKEND_URL);
+
+const API_URL = `${BACKEND_URL.replace(/\/+$/, '')}/api`;
 
 const getHeaders = () => {
   const token = localStorage.getItem('token');

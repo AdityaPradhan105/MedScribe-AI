@@ -1,4 +1,6 @@
+const path = require('path');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
 require('dotenv').config();
 
 // Check if Gemini API key exists
@@ -78,11 +80,10 @@ async function retryCall(fn, retries = 4, delay = 3000) {
 
 // Fallback list of models to try in case of rate limit (429) errors on the default model
 const GEMINI_MODELS = [
+  'gemini-3.5-flash-lite',
   'gemini-3.5-flash',
-  'gemini-3.1-flash-lite',
-  'gemini-2.5-flash-lite',
-  'gemini-2.5-flash',
-  'gemini-2.0-flash-lite'
+  'gemini-3.8-flash',
+  'gemini-3.1-flash-lite'
 ];
 
 /**
@@ -328,7 +329,7 @@ const chatHealthcareAssistant = async (chatHistory, userMessage, targetLanguage 
         { role: 'user', content: userMessage }
       ];
 
-      const makeGroqRequest = async (modelName = 'llama-3.3-70b-versatile') => {
+      const makeGroqRequest = async (modelName = 'openai/gpt-oss-20b') => {
         const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
           method: 'POST',
           headers: {
@@ -356,10 +357,10 @@ const chatHealthcareAssistant = async (chatHistory, userMessage, targetLanguage 
       // Call Groq with retryCall helper
       const responseText = await retryCall(async () => {
         try {
-          return await makeGroqRequest('llama-3.3-70b-versatile');
+          return await makeGroqRequest('openai/gpt-oss-20b');
         } catch (err) {
-          console.warn(`Groq 70B failed (${err.message}). Trying fallback 8B model...`);
-          return await makeGroqRequest('llama-3.1-8b-instant');
+          console.warn(`Groq 20B failed (${err.message}). Trying fallback 120B model...`);
+          return await makeGroqRequest('openai/gpt-oss-120b');
         }
       });
 

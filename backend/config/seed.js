@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const connectDB = require('./db');
 const User = require('../models/User');
 const Medicine = require('../models/Medicine');
 const Feedback = require('../models/Feedback');
@@ -6,15 +7,9 @@ const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '../.env') }); // load from parent folder relative to script location
 
 const seedData = async () => {
-  const mongoUri = process.env.MONGO_URI;
-  if (!mongoUri) {
-    console.error('ERROR: MONGO_URI is not defined in .env file');
-    process.exit(1);
-  }
-  
   try {
     console.log('Connecting to MongoDB database to seed initial data...');
-    await mongoose.connect(mongoUri);
+    await connectDB();
     console.log('Connected.');
 
     // 1. Seed Demo Users
